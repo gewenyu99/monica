@@ -7,6 +7,7 @@ import JetDropdownLink from '@/Components/DropdownLink.vue';
 import JetNavLink from '@/Components/NavLink.vue';
 import JetResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import FooterLayout from '@/Layouts/FooterLayout.vue';
+import posthog from 'posthog-js';
 
 defineProps({
   title: String,
@@ -15,6 +16,8 @@ defineProps({
 const showingNavigationDropdown = ref(false);
 
 const logout = () => {
+  posthog.capture('user_logged_out');
+  posthog.reset();
   router.post(route('logout'));
 };
 </script>

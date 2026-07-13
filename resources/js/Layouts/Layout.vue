@@ -8,6 +8,7 @@ import DarkModeIcon from '@/Shared/Icons/DarkModeIcon.vue';
 import LayoutNav from '@/Layouts/LayoutNav.vue';
 import { Settings, LogOut, ScanSearch } from 'lucide-vue-next';
 import { isDark, flash } from '@/methods.js';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   title: String,
@@ -28,6 +29,11 @@ const goToSearchPage = () => {
   router.visit(props.layoutData.vault.url.search, {
     data: { searchTerm: '' },
   });
+};
+
+const handleLogout = () => {
+  posthog.capture('user_logged_out');
+  posthog.reset();
 };
 
 const toggleStyle = () => {
@@ -95,6 +101,7 @@ const toggleStyle = () => {
             class="relative flex items-center gap-1 cursor-pointer"
             method="post"
             :href="route('logout')"
+            @click="handleLogout"
             as="button">
             <LogOut
               class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-900 dark:text-gray-600 dark:hover:text-gray-100" />
@@ -158,6 +165,7 @@ const toggleStyle = () => {
               class="border border-gray-200 rounded-lg bg-white px-2 py-1"
               method="post"
               :href="route('logout')"
+              @click="handleLogout"
               as="button">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
