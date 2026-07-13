@@ -9,6 +9,7 @@ import JetCheckbox from '@/Components/Checkbox.vue';
 import PrimaryButton from '@/Shared/Form/PrimaryButton.vue';
 import Beta from './Beta.vue';
 import ExternalProviders from './ExternalProviders.vue';
+import posthog from 'posthog-js';
 
 defineProps({
   providers: Object,
@@ -26,6 +27,16 @@ const form = useForm({
 
 const submit = () => {
   form.post(route('register'), {
+    onSuccess: (page) => {
+      const user = page.props.auth?.user;
+      if (user?.id) {
+        posthog.identify(String(user.id), {
+          email: user.email,
+          name: user.name,
+        });
+        posthog.capture('user_signed_up');
+      }
+    },
     onFinish: () => form.reset('password', 'password_confirmation'),
   });
 };

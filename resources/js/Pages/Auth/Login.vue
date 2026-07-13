@@ -11,6 +11,7 @@ import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
 import Beta from './Beta.vue';
 import ExternalProviders from './ExternalProviders.vue';
 import { platformAuthenticatorIsAvailable } from '@simplewebauthn/browser';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   isSignupEnabled: Boolean,
@@ -64,6 +65,18 @@ const submit = () => {
       remember: form.remember ? 'on' : '',
     }))
     .post(route('login'), {
+      onSuccess: (page) => {
+        const user = page.props.auth?.user;
+        if (user?.id) {
+          posthog.identify(String(user.id), {
+            email: user.email,
+            name: user.name,
+          });
+          posthog.capture('user_logged_in', {
+            auth_method: webauthn.value ? 'webauthn' : 'password',
+          });
+        }
+      },
       onFinish: () => form.reset('password'),
     });
 };

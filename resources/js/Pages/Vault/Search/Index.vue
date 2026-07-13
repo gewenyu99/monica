@@ -7,6 +7,7 @@ import Contact from '@/Pages/Vault/Search/Partials/Contact.vue';
 import Note from '@/Pages/Vault/Search/Partials/Note.vue';
 import Group from '@/Pages/Vault/Search/Partials/Group.vue';
 import Loading from '@/Shared/Loading.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -31,6 +32,12 @@ const search = debounce(() => {
     axios
       .post(props.data.url.search, form)
       .then((response) => {
+        posthog.capture('vault_search_performed', {
+          result_count: Object.values(response.data.data).reduce(
+            (count, group) => count + (Array.isArray(group) ? group.length : 0),
+            0,
+          ),
+        });
         results.value = response.data.data;
         processingSearch.value = false;
       })
