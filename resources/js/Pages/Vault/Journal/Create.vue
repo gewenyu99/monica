@@ -7,6 +7,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import TextArea from '@/Shared/Form/TextArea.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -25,6 +26,7 @@ onMounted(() => {
 });
 
 const submit = () => {
+  posthog.capture('journal_creation_submitted');
   form.post(props.data.url.store, {
     onFinish: () => {},
   });

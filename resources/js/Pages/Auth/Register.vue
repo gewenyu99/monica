@@ -9,6 +9,7 @@ import JetCheckbox from '@/Components/Checkbox.vue';
 import PrimaryButton from '@/Shared/Form/PrimaryButton.vue';
 import Beta from './Beta.vue';
 import ExternalProviders from './ExternalProviders.vue';
+import posthog from 'posthog-js';
 
 defineProps({
   providers: Object,
@@ -25,6 +26,7 @@ const form = useForm({
 });
 
 const submit = () => {
+  posthog.capture('registration_submitted');
   form.post(route('register'), {
     onFinish: () => form.reset('password', 'password_confirmation'),
   });
