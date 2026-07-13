@@ -82,6 +82,7 @@ import TextInput from '@/Shared/Form/TextInput.vue';
 import TextArea from '@/Shared/Form/TextArea.vue';
 import Help from '@/Shared/Help.vue';
 import { ChevronRight } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -128,6 +129,7 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('vault_created');
           localStorage.success = this.$t('The vault has been created');
           this.$inertia.visit(response.data.data);
         })
