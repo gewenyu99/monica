@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref, useTemplateRef } from 'vue';
 import { flash } from '@/methods';
+import posthog from 'posthog-js';
 import { trans } from 'laravel-vue-i18n';
 import HoverMenu from '@/Shared/HoverMenu.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
@@ -48,6 +49,7 @@ const getCompleted = () => {
 };
 
 const created = (task) => {
+  posthog.capture('task_created');
   flash(trans('The task has been created'), 'success');
   localTasks.value.unshift(task);
   createTaskModalShown.value = false;

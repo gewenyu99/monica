@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import { flash } from '@/methods';
 import { trans } from 'laravel-vue-i18n';
 import { DatePicker } from 'v-calendar';
@@ -105,6 +106,7 @@ const submit = () => {
     .post(props.data.url.store, form)
     .then((response) => {
       loadingState.value = '';
+      posthog.capture('call_logged', { call_type: form.type });
       flash(trans('The call has been created'), 'success');
       localCalls.value.unshift(response.data.data);
       createCallModalShown.value = false;

@@ -125,6 +125,7 @@
 
 <script>
 import { Link } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
@@ -185,6 +186,7 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('goal_created');
           this.flash(this.$t('The goal has been created'), 'success');
           this.localGoals.unshift(response.data.data);
           this.createGoalModalShown = false;
