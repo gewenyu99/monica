@@ -6,10 +6,16 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from 'ziggy-js';
 import { i18nVue } from 'laravel-vue-i18n';
+import posthog from 'posthog-js';
 import { sentry } from './sentry';
 import methods from './methods';
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Monica';
+
+posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
+  api_host: import.meta.env.VITE_POSTHOG_HOST,
+  defaults: '2026-05-30',
+});
 
 createInertiaApp({
   title: (title) => `${title} - ${appName}`,
@@ -18,14 +24,20 @@ createInertiaApp({
     color: '#4B5563',
   },
   setup({ el, App, props, plugin }) {
-    return createSSRApp({
+    const app = createSSRApp({
       mounted() {
         this.$nextTick().then(() => {
           sentry.setContext(this);
         });
       },
       render: () => h(App, props),
-    })
+    });
+
+    app.config.errorHandler = (error) => {
+      posthog.captureException(error);
+    };
+
+    return app
       .use(plugin)
       .use(ZiggyVue, window.Ziggy)
       .use(i18nVue, {
