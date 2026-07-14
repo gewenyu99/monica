@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 use Redirect;
 
@@ -53,6 +54,15 @@ class JournalController extends Controller
         ];
 
         $journal = (new CreateJournal)->execute($data);
+
+        Http::post(rtrim(config('services.posthog.host'), '/').'/capture/', [
+            'api_key' => config('services.posthog.token'),
+            'event' => 'journal_created',
+            'properties' => [
+                'distinct_id' => (string) Auth::id(),
+                'has_description' => filled($data['description']),
+            ],
+        ]);
 
         return Redirect::route('journal.show', [
             'vault' => $vaultId,

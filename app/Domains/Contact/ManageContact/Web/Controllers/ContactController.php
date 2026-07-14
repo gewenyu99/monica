@@ -19,6 +19,7 @@ use App\Models\Vault;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 
 use function Safe\preg_replace;
@@ -84,6 +85,17 @@ class ContactController extends Controller
         ];
 
         $contact = (new CreateContact)->execute($data);
+
+        Http::post(rtrim(config('services.posthog.host'), '/').'/capture/', [
+            'api_key' => config('services.posthog.token'),
+            'event' => 'contact_created',
+            'properties' => [
+                'distinct_id' => (string) Auth::id(),
+                'has_gender' => $data['gender_id'] !== null,
+                'has_pronoun' => $data['pronoun_id'] !== null,
+                'has_template' => $data['template_id'] !== null,
+            ],
+        ]);
 
         return response()->json([
             'data' => route('contact.show', [

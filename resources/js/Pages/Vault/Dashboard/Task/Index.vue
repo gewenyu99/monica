@@ -88,6 +88,7 @@ import { Link } from '@inertiajs/vue3';
 import Layout from '@/Layouts/Layout.vue';
 import Avatar from '@/Shared/Avatar.vue';
 import { LayoutList } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -110,9 +111,19 @@ export default {
 
   methods: {
     toggle(task) {
-      axios.put(task.url.toggle).catch((error) => {
-        this.form.errors = error.response.data;
-      });
+      axios
+        .put(task.url.toggle)
+        .then(() => {
+          if (task.completed) {
+            posthog.capture('task_completed', {
+              has_due_date: task.due_at !== null,
+              was_overdue: task.due_at?.is_late ?? false,
+            });
+          }
+        })
+        .catch((error) => {
+          this.form.errors = error.response.data;
+        });
     },
   },
 };

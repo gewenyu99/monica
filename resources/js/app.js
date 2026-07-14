@@ -8,6 +8,12 @@ import { ZiggyVue } from 'ziggy-js';
 import { i18nVue } from 'laravel-vue-i18n';
 import { sentry } from './sentry';
 import methods from './methods';
+import posthog from 'posthog-js';
+
+posthog.init(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN || '', {
+  api_host: import.meta.env.VITE_POSTHOG_HOST,
+  defaults: '2026-05-30',
+});
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Monica';
 
@@ -18,14 +24,28 @@ createInertiaApp({
     color: '#4B5563',
   },
   setup({ el, App, props, plugin }) {
-    return createSSRApp({
+    const app = createSSRApp({
       mounted() {
         this.$nextTick().then(() => {
           sentry.setContext(this);
         });
       },
       render: () => h(App, props),
-    })
+    });
+
+    const user = props.initialPage.props.auth?.user;
+    if (user?.id) {
+      posthog.identify(String(user.id), {
+        email: user.email,
+        name: user.name,
+      });
+    }
+
+    app.config.errorHandler = (error) => {
+      posthog.captureException(error);
+    };
+
+    return app
       .use(plugin)
       .use(ZiggyVue, window.Ziggy)
       .use(i18nVue, {
