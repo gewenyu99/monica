@@ -1,5 +1,6 @@
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import { trans } from 'laravel-vue-i18n';
 import JetGuestLayout from '@/Shared/Guest.vue';
 import JetInput from '@/Components/Input.vue';
@@ -26,6 +27,20 @@ const form = useForm({
 
 const submit = () => {
   form.post(route('register'), {
+    onSuccess: () => {
+      const user = window?.history?.state?.props?.auth?.user || null;
+
+      if (user?.id) {
+        posthog.identify(String(user.id), {
+          email: user.email,
+          name: user.name,
+        });
+      }
+
+      posthog.capture('user_registered', {
+        has_terms_enabled: Boolean(window?.history?.state?.props?.jetstream?.hasTermsAndPrivacyPolicyFeature),
+      });
+    },
     onFinish: () => form.reset('password', 'password_confirmation'),
   });
 };

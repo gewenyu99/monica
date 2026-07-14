@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref, useTemplateRef } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import { DatePicker } from 'v-calendar';
 import 'v-calendar/style.css';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
@@ -60,6 +61,12 @@ const submit = () => {
   axios
     .request(request)
     .then((response) => {
+      if (event === 'created') {
+        posthog.capture('task_created', {
+          has_due_date: Boolean(response.data.data.due_at),
+        });
+      }
+
       loadingState.value = '';
       emit(event, response.data.data);
     })

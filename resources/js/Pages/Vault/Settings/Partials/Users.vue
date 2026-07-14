@@ -219,6 +219,7 @@
 </template>
 
 <script>
+import posthog from 'posthog-js';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import Errors from '@/Shared/Form/Errors.vue';
@@ -283,6 +284,10 @@ export default {
         .then((response) => {
           this.flash(this.$t('The user has been added'), 'success');
           this.loadingState = '';
+          posthog.capture('vault_user_added', {
+            permission_level: this.form.permission,
+            vault_user_count: this.localUsersInVault.length + 1,
+          });
 
           // add user in the list of users in the vault
           this.localUsersInVault.unshift(response.data.data);

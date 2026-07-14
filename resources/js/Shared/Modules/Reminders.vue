@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref, useTemplateRef } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import { flash } from '@/methods';
 import { trans } from 'laravel-vue-i18n';
 import { DatePicker } from 'v-calendar';
@@ -76,6 +77,11 @@ const submit = () => {
     .then((response) => {
       flash(trans('The reminder has been created'), 'success');
       localReminders.value.unshift(response.data.data);
+      posthog.capture('reminder_created', {
+        reminder_choice: response.data.data.reminder_choice,
+        frequency_type: response.data.data.type,
+        date_choice: response.data.data.choice,
+      });
       loadingState.value = '';
       addReminderModalShown.value = false;
     })

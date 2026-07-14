@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { router, Head } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import JetBanner from '@/Components/Jetstream/Banner.vue';
 import JetDropdown from '@/Components/Dropdown.vue';
 import JetDropdownLink from '@/Components/DropdownLink.vue';
@@ -15,6 +16,7 @@ defineProps({
 const showingNavigationDropdown = ref(false);
 
 const logout = () => {
+  posthog.reset();
   router.post(route('logout'));
 };
 </script>

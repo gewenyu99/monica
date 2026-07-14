@@ -214,6 +214,7 @@
 </template>
 
 <script>
+import posthog from 'posthog-js';
 import { Link } from '@inertiajs/vue3';
 import HoverMenu from '@/Shared/HoverMenu.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
@@ -317,6 +318,11 @@ export default {
         .then((response) => {
           this.flash(this.$t('The note has been created'), 'success');
           this.localNotes.unshift(response.data.data);
+          posthog.capture('note_created', {
+            has_title: Boolean(response.data.data.title),
+            has_emotion: Boolean(response.data.data.emotion),
+            participant_count: response.data.data.author ? 1 : 0,
+          });
           this.loadingState = '';
           this.createNoteModalShown = false;
         })

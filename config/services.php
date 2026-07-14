@@ -24,6 +24,11 @@ return [
         'token' => env('POSTMARK_TOKEN'),
     ],
 
+    'posthog' => [
+        'project_token' => env('POSTHOG_PROJECT_TOKEN'),
+        'host' => env('POSTHOG_HOST'),
+    ],
+
     'telegram-bot-api' => [
         'token' => env('TELEGRAM_BOT_TOKEN', null),
         'bot_url' => env('TELEGRAM_BOT_URL'),
