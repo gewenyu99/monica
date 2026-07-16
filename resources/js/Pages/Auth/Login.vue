@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed, onMounted } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import JetButton from '@/Components/Button.vue';
 import JetCheckbox from '@/Components/Checkbox.vue';
 import JetValidationErrors from '@/Components/ValidationErrors.vue';
@@ -65,6 +66,13 @@ const submit = () => {
     }))
     .post(route('login'), {
       onFinish: () => form.reset('password'),
+      onSuccess: (page) => {
+        const user = page.props.auth?.user;
+        if (user) {
+          posthog.identify(String(user.id));
+        }
+        posthog.capture('user_logged_in');
+      },
     });
 };
 

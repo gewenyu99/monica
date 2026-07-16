@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, nextTick, useTemplateRef } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import Layout from '@/Layouts/Layout.vue';
 import PrettyLink from '@/Shared/Form/PrettyLink.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
@@ -27,6 +28,9 @@ onMounted(() => {
 const submit = () => {
   form.post(props.data.url.store, {
     onFinish: () => {},
+    onSuccess: () => {
+      posthog.capture('journal_created');
+    },
   });
 };
 </script>
