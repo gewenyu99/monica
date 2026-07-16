@@ -8,6 +8,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Dropdown from '@/Shared/Form/Dropdown.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import { capturePosthog } from '@/posthog';
 
 const props = defineProps({
   layoutData: Object,
@@ -34,6 +35,7 @@ const update = () => {
     .put(props.data.url.update, form)
     .then((response) => {
       loadingState.value = null;
+      capturePosthog('group_updated', { has_group_type: Boolean(form.group_type_id) });
       localStorage.success = trans('The group has been updated');
       router.visit(response.data.data);
     })

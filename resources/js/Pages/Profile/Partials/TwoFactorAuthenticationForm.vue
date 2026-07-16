@@ -10,6 +10,7 @@ import JetInputError from '@/Components/InputError.vue';
 import JetLabel from '@/Components/Label.vue';
 import JetSecondaryButton from '@/Components/Jetstream/SecondaryButton.vue';
 import JetConfirmationModal from '@/Components/Jetstream/ConfirmationModal.vue';
+import { capturePosthog } from '@/posthog';
 
 const props = defineProps({
   requiresConfirmation: Boolean,
@@ -44,7 +45,12 @@ const enableTwoFactorAuthentication = () => {
     {},
     {
       preserveScroll: true,
-      onSuccess: () => Promise.all([showQrCode(), showSetupKey(), showRecoveryCodes()]),
+      onSuccess: () => {
+        if (!props.requiresConfirmation) {
+          capturePosthog('two_factor_enabled');
+        }
+        return Promise.all([showQrCode(), showSetupKey(), showRecoveryCodes()]);
+      },
       onFinish: () => {
         enabling.value = false;
         confirming.value = props.requiresConfirmation;
@@ -77,6 +83,7 @@ const confirmTwoFactorAuthentication = () => {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => {
+      capturePosthog('two_factor_enabled');
       confirming.value = false;
       qrCode.value = null;
       setupKey.value = null;

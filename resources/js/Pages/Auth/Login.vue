@@ -11,6 +11,7 @@ import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
 import Beta from './Beta.vue';
 import ExternalProviders from './ExternalProviders.vue';
 import { platformAuthenticatorIsAvailable } from '@simplewebauthn/browser';
+import { capturePosthog } from '@/posthog';
 
 const props = defineProps({
   isSignupEnabled: Boolean,
@@ -58,6 +59,8 @@ watch(
 );
 
 const submit = () => {
+  capturePosthog('login_submitted', { remember_me: form.remember });
+
   form
     .transform((data) => ({
       ...data,

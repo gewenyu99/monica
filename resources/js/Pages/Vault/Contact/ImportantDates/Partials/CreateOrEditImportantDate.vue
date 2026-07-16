@@ -9,6 +9,7 @@ import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Dropdown from '@/Shared/Form/Dropdown.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import { capturePosthog } from '@/posthog';
 
 const emit = defineEmits(['close', 'created', 'update:date']);
 
@@ -88,6 +89,11 @@ const submit = () => {
     .request(request)
     .then((response) => {
       loadingState.value = null;
+      capturePosthog('important_date_saved', {
+        action: props.date ? 'updated' : 'created',
+        date_choice: form.choice,
+        creates_reminder: form.reminder,
+      });
       emit(event, response.data.data);
     })
     .catch((error) => {

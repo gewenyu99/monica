@@ -224,6 +224,7 @@ import Errors from '@/Shared/Form/Errors.vue';
 import Avatar from '@/Shared/Avatar.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { NotebookPen, CalendarDays } from 'lucide-vue-next';
+import { capturePosthog } from '@/posthog';
 
 export default {
   components: {
@@ -315,6 +316,10 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          capturePosthog('note_created', {
+            has_title: Boolean(this.form.title),
+            has_emotion: Boolean(this.form.emotion),
+          });
           this.flash(this.$t('The note has been created'), 'success');
           this.localNotes.unshift(response.data.data);
           this.loadingState = '';
@@ -333,6 +338,10 @@ export default {
         .put(note.url.update, this.form)
         .then((response) => {
           this.loadingState = '';
+          capturePosthog('note_updated', {
+            has_title: Boolean(this.form.title),
+            has_emotion: Boolean(this.form.emotion),
+          });
           this.flash(this.$t('The note has been updated'), 'success');
           this.localNotes[this.localNotes.findIndex((x) => x.id === note.id)] = response.data.data;
           this.editedNoteId = 0;
@@ -348,6 +357,7 @@ export default {
         axios
           .delete(note.url.destroy)
           .then(() => {
+            capturePosthog('note_deleted');
             this.flash(this.$t('The note has been deleted'), 'success');
             var id = this.localNotes.findIndex((x) => x.id === note.id);
             this.localNotes.splice(id, 1);
