@@ -88,6 +88,7 @@
 
 <script>
 import { Link } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import Layout from '@/Layouts/Layout.vue';
 import PrettyLink from '@/Shared/Form/PrettyLink.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
@@ -134,6 +135,8 @@ export default {
       axios
         .put(this.data.url.destroy, this.form)
         .then((response) => {
+          posthog.capture('account_cancelled');
+          posthog.reset();
           this.$inertia.visit(response.data.data);
         })
         .catch((error) => {
