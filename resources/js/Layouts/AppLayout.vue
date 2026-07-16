@@ -14,7 +14,9 @@ defineProps({
 
 const showingNavigationDropdown = ref(false);
 
-const logout = () => {
+const logout = async () => {
+  const { default: posthog } = await import('posthog-js');
+  posthog.reset();
   router.post(route('logout'));
 };
 </script>

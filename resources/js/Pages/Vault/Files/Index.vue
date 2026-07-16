@@ -172,6 +172,7 @@ export default {
         axios
           .delete(file.url.destroy)
           .then(() => {
+            import('posthog-js').then(({ default: posthog }) => posthog.capture('file_deleted'));
             this.flash(this.$t('The document has been deleted'), 'success');
             var id = this.localFiles.findIndex((x) => x.id === file.id);
             this.localFiles.splice(id, 1);

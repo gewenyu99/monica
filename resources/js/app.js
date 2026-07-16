@@ -17,8 +17,27 @@ createInertiaApp({
   progress: {
     color: '#4B5563',
   },
-  setup({ el, App, props, plugin }) {
-    return createSSRApp({
+  async setup({ el, App, props, plugin }) {
+    let posthog;
+
+    if (typeof window !== 'undefined') {
+      ({ default: posthog } = await import('posthog-js'));
+      posthog.init(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN, {
+        api_host: import.meta.env.VITE_POSTHOG_HOST,
+      });
+
+      const user = props.initialPage.props.auth?.user;
+      if (user?.id) {
+        const personProperties = {};
+
+        if (user.email) personProperties.email = user.email;
+        if (user.name) personProperties.name = user.name;
+
+        posthog.identify(String(user.id), personProperties);
+      }
+    }
+
+    const vueApp = createSSRApp({
       mounted() {
         this.$nextTick().then(() => {
           sentry.setContext(this);
@@ -32,7 +51,14 @@ createInertiaApp({
         resolve: (lang) => resolvePageComponent(`../../lang/${lang}.json`, import.meta.glob('../../lang/*.json')),
       })
       .use(sentry, props.initialPage.props.sentry)
-      .mixin({ methods: { route: window.route, ...methods } })
-      .mount(el);
+      .mixin({ methods: { route: window.route, ...methods } });
+
+    if (posthog) {
+      vueApp.config.errorHandler = (error) => {
+        posthog.captureException(error);
+      };
+    }
+
+    vueApp.mount(el);
   },
 });

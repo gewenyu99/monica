@@ -30,6 +30,12 @@ const goToSearchPage = () => {
   });
 };
 
+const logout = async () => {
+  const { default: posthog } = await import('posthog-js');
+  posthog.reset();
+  router.post(route('logout'));
+};
+
 const toggleStyle = () => {
   checked.value = !checked.value;
   if (checked.value) {
@@ -91,16 +97,12 @@ const toggleStyle = () => {
 
             <span class="text-sm dark:text-sky-400">{{ $t('Settings') }}</span>
           </Link>
-          <Link
-            class="relative flex items-center gap-1 cursor-pointer"
-            method="post"
-            :href="route('logout')"
-            as="button">
+          <button class="relative flex items-center gap-1 cursor-pointer" type="button" @click="logout">
             <LogOut
               class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-900 dark:text-gray-600 dark:hover:text-gray-100" />
 
             <span class="text-sm dark:text-sky-400">{{ $t('Logout') }}</span>
-          </Link>
+          </button>
         </div>
       </nav>
 
@@ -154,11 +156,7 @@ const toggleStyle = () => {
             </Link>
 
             <!-- logout -->
-            <Link
-              class="border border-gray-200 rounded-lg bg-white px-2 py-1"
-              method="post"
-              :href="route('logout')"
-              as="button">
+            <button class="border border-gray-200 rounded-lg bg-white px-2 py-1" type="button" @click="logout">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4"
@@ -171,7 +169,7 @@ const toggleStyle = () => {
                   stroke-width="2"
                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
-            </Link>
+            </button>
           </div>
         </div>
 

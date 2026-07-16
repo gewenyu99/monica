@@ -136,6 +136,7 @@ export default {
       axios
         .put(this.data.url.update, this.form)
         .then((response) => {
+          import('posthog-js').then(({ default: posthog }) => posthog.capture('vault_updated'));
           localStorage.success = this.$t('The vault has been updated');
           this.$inertia.visit(response.data.data);
         })

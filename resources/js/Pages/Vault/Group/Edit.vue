@@ -33,6 +33,7 @@ const update = () => {
   axios
     .put(props.data.url.update, form)
     .then((response) => {
+      import('posthog-js').then(({ default: posthog }) => posthog.capture('group_updated'));
       loadingState.value = null;
       localStorage.success = trans('The group has been updated');
       router.visit(response.data.data);

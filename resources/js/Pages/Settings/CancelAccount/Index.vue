@@ -134,6 +134,7 @@ export default {
       axios
         .put(this.data.url.destroy, this.form)
         .then((response) => {
+          import('posthog-js').then(({ default: posthog }) => posthog.capture('account_cancelled'));
           this.$inertia.visit(response.data.data);
         })
         .catch((error) => {

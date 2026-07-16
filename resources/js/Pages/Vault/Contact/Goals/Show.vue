@@ -195,6 +195,7 @@ export default {
       axios
         .put(this.localGoal.url.update, this.form)
         .then((response) => {
+          import('posthog-js').then(({ default: posthog }) => posthog.capture('goal_updated'));
           this.flash(this.$t('The goal has been updated'), 'success');
           this.localGoal = response.data.data;
           this.editMode = false;
@@ -209,6 +210,7 @@ export default {
         axios
           .delete(this.localGoal.url.destroy)
           .then((response) => {
+            import('posthog-js').then(({ default: posthog }) => posthog.capture('goal_deleted'));
             localStorage.success = this.$t('The goal has been deleted');
             this.$inertia.visit(response.data.data);
           })

@@ -26,6 +26,10 @@ onMounted(() => {
 
 const submit = () => {
   form.post(props.data.url.store, {
+    onSuccess: async () => {
+      const { default: posthog } = await import('posthog-js');
+      posthog.capture('journal_created');
+    },
     onFinish: () => {},
   });
 };

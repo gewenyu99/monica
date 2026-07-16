@@ -64,6 +64,10 @@ const submit = () => {
       remember: form.remember ? 'on' : '',
     }))
     .post(route('login'), {
+      onSuccess: async () => {
+        const { default: posthog } = await import('posthog-js');
+        posthog.capture('user_logged_in');
+      },
       onFinish: () => form.reset('password'),
     });
 };

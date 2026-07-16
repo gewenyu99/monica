@@ -110,7 +110,11 @@ export default {
 
   methods: {
     toggle(task) {
-      axios.put(task.url.toggle).catch((error) => {
+      axios.put(task.url.toggle).then(() => {
+        import('posthog-js').then(({ default: posthog }) => {
+          posthog.capture('task_completion_toggled', { completed: task.completed });
+        });
+      }).catch((error) => {
         this.form.errors = error.response.data;
       });
     },

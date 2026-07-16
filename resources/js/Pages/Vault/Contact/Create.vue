@@ -318,6 +318,7 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          import('posthog-js').then(({ default: posthog }) => posthog.capture('contact_created'));
           localStorage.success = this.$t('The contact has been added');
           this.$inertia.visit(response.data.data);
         })

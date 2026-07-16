@@ -26,6 +26,10 @@ const form = useForm({
 
 const submit = () => {
   form.post(route('register'), {
+    onSuccess: async () => {
+      const { default: posthog } = await import('posthog-js');
+      posthog.capture('user_registered');
+    },
     onFinish: () => form.reset('password', 'password_confirmation'),
   });
 };
