@@ -216,6 +216,7 @@
 <script>
 import { Link } from '@inertiajs/vue3';
 import HoverMenu from '@/Shared/HoverMenu.vue';
+import posthog from 'posthog-js';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
@@ -315,6 +316,7 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('note_created');
           this.flash(this.$t('The note has been created'), 'success');
           this.localNotes.unshift(response.data.data);
           this.loadingState = '';

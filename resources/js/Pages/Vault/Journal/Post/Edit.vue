@@ -1,6 +1,7 @@
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
 import { watch, ref } from 'vue';
+import posthog from 'posthog-js';
 import { debounce } from 'lodash';
 import { trans } from 'laravel-vue-i18n';
 import { DatePicker } from 'v-calendar';
@@ -134,6 +135,7 @@ const update = () => {
   axios
     .put(props.data.url.update, form)
     .then((response) => {
+      posthog.capture('journal_post_saved');
       setTimeout(() => (saveInProgress.value = false), 350);
       statistics.value = response.data.data;
     })

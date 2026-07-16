@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import { flash } from '@/methods.js';
+import posthog from 'posthog-js';
 import JetDialogModal from '@/Components/Jetstream/DialogModal.vue';
 import JetConfirmationModal from '@/Components/Jetstream/ConfirmationModal.vue';
 import JetButton from '@/Components/Button.vue';
@@ -156,6 +157,8 @@ const download = () => {
 const selectedOption = ref('');
 
 onMounted(() => {
+  posthog.capture('contact_viewed');
+
   const selectedPage = Object.values(props.data.template_pages).find((page) => page.selected);
   if (selectedPage) {
     selectedOption.value = selectedPage.url.show;

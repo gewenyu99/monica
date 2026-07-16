@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref, useTemplateRef } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import { flash } from '@/methods';
 import { trans } from 'laravel-vue-i18n';
 import { DatePicker } from 'v-calendar';
@@ -74,6 +75,7 @@ const submit = () => {
   axios
     .post(props.data.url.store, form)
     .then((response) => {
+      posthog.capture('reminder_created');
       flash(trans('The reminder has been created'), 'success');
       localReminders.value.unshift(response.data.data);
       loadingState.value = '';

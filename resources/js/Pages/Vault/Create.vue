@@ -77,6 +77,7 @@
 <script>
 import { Link } from '@inertiajs/vue3';
 import Layout from '@/Layouts/Layout.vue';
+import posthog from 'posthog-js';
 import PrimaryButton from '@/Shared/Form/PrimaryButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import TextArea from '@/Shared/Form/TextArea.vue';
@@ -128,6 +129,7 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('vault_created');
           localStorage.success = this.$t('The vault has been created');
           this.$inertia.visit(response.data.data);
         })
