@@ -8,6 +8,7 @@ import DarkModeIcon from '@/Shared/Icons/DarkModeIcon.vue';
 import LayoutNav from '@/Layouts/LayoutNav.vue';
 import { Settings, LogOut, ScanSearch } from 'lucide-vue-next';
 import { isDark, flash } from '@/methods.js';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   title: String,
@@ -39,6 +40,10 @@ const toggleStyle = () => {
     document.documentElement.classList.remove('dark');
     localStorage.theme = 'light';
   }
+};
+
+const logout = () => {
+  posthog.reset();
 };
 </script>
 
@@ -94,6 +99,7 @@ const toggleStyle = () => {
           <Link
             class="relative flex items-center gap-1 cursor-pointer"
             method="post"
+            @click="logout"
             :href="route('logout')"
             as="button">
             <LogOut
@@ -157,6 +163,7 @@ const toggleStyle = () => {
             <Link
               class="border border-gray-200 rounded-lg bg-white px-2 py-1"
               method="post"
+              @click="logout"
               :href="route('logout')"
               as="button">
               <svg

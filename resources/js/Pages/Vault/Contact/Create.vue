@@ -229,6 +229,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Dropdown from '@/Shared/Form/Dropdown.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -318,6 +319,9 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('contact_created', {
+            used_template: Boolean(this.form.template_id),
+          });
           localStorage.success = this.$t('The contact has been added');
           this.$inertia.visit(response.data.data);
         })
