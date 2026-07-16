@@ -10,6 +10,7 @@ import TextInput from '@/Shared/Form/TextInput.vue';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import HoverMenu from '@/Shared/HoverMenu.vue';
 import { ChartSpline } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   data: Object,
@@ -53,6 +54,7 @@ const store = () => {
   axios
     .post(props.data.url.store, form)
     .then((response) => {
+      posthog.capture('life_metric_created');
       flash(trans('The life metric has been created'), 'success');
       loadingState.value = '';
       createLifeMetricModalShown.value = false;
@@ -69,6 +71,7 @@ const increment = (lifeMetric) => {
   axios
     .post(lifeMetric.url.store, form)
     .then((response) => {
+      posthog.capture('life_metric_incremented');
       loadingState.value = '';
       localLifeMetrics.value[localLifeMetrics.value.findIndex((x) => x.id === lifeMetric.id)] = response.data.data;
       localLifeMetrics.value[localLifeMetrics.value.findIndex((x) => x.id === lifeMetric.id)].incremented = true;

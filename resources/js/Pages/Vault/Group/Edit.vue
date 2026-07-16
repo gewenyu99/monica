@@ -8,6 +8,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Dropdown from '@/Shared/Form/Dropdown.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -33,6 +34,7 @@ const update = () => {
   axios
     .put(props.data.url.update, form)
     .then((response) => {
+      posthog.capture('group_updated');
       loadingState.value = null;
       localStorage.success = trans('The group has been updated');
       router.visit(response.data.data);

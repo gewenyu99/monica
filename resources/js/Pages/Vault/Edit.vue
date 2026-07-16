@@ -90,6 +90,7 @@ import PrimaryButton from '@/Shared/Form/PrimaryButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import TextArea from '@/Shared/Form/TextArea.vue';
 import Help from '@/Shared/Help.vue';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -136,6 +137,7 @@ export default {
       axios
         .put(this.data.url.update, this.form)
         .then((response) => {
+          posthog.capture('vault_updated');
           localStorage.success = this.$t('The vault has been updated');
           this.$inertia.visit(response.data.data);
         })
