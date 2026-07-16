@@ -5,6 +5,7 @@ import JetGuestLayout from '@/Shared/Guest.vue';
 import JetInput from '@/Components/Input.vue';
 import JetLabel from '@/Components/Label.vue';
 import JetValidationErrors from '@/Components/ValidationErrors.vue';
+import posthog from 'posthog-js';
 
 defineProps({
   status: String,
@@ -15,6 +16,7 @@ const form = useForm({
 });
 
 const submit = () => {
+  posthog.capture('password_reset_requested');
   form.post(route('password.email'));
 };
 </script>

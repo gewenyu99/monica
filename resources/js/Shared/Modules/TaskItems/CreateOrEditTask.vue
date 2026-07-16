@@ -7,6 +7,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import posthog from 'posthog-js';
 
 const emit = defineEmits(['close', 'created', 'update:task']);
 
@@ -61,6 +62,9 @@ const submit = () => {
     .request(request)
     .then((response) => {
       loadingState.value = '';
+      posthog.capture(props.task ? 'task_updated' : 'task_created', {
+        has_due_date: form.due_at_checked,
+      });
       emit(event, response.data.data);
     })
     .catch((error) => {

@@ -1,6 +1,9 @@
 {
   "private": true,
   "type": "module",
+  "dependencies": {
+    "posthog-js": "^1.262.1"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr",
