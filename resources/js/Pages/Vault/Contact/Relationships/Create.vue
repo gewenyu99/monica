@@ -341,6 +341,7 @@ import Dropdown from '@/Shared/Form/Dropdown.vue';
 import Errors from '@/Shared/Form/Errors.vue';
 import ContactSelector from '@/Shared/Form/ContactSelector.vue';
 import Avatar from '@/Shared/Avatar.vue';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -499,6 +500,7 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('relationship_created');
           localStorage.success = this.$t('The relationship has been added');
           this.$inertia.visit(response.data.data);
         })

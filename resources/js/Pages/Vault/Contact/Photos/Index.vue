@@ -128,6 +128,7 @@ import Layout from '@/Layouts/Layout.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import Pagination from '@/Components/Pagination.vue';
 import Uploadcare from '@/Components/Uploadcare.vue';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -188,6 +189,7 @@ export default {
         .post(this.data.url.store, this.form)
         .then((response) => {
           this.localPhotos.unshift(response.data.data);
+          posthog.capture('contact_photo_uploaded');
           this.flash(this.$t('The photo has been added'), 'success');
         })
         .catch((error) => {

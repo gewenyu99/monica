@@ -94,6 +94,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Errors from '@/Shared/Form/Errors.vue';
 import Help from '@/Shared/Help.vue';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -134,6 +135,7 @@ export default {
       axios
         .put(this.data.url.destroy, this.form)
         .then((response) => {
+          posthog.capture('account_cancellation_submitted');
           this.$inertia.visit(response.data.data);
         })
         .catch((error) => {
