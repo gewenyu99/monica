@@ -17,6 +17,7 @@ import ContactSelector from '@/Shared/Form/ContactSelector.vue';
 import JetConfirmationModal from '@/Components/Jetstream/ConfirmationModal.vue';
 import JetDangerButton from '@/Components/Jetstream/DangerButton.vue';
 import JetSecondaryButton from '@/Components/Jetstream/SecondaryButton.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -106,6 +107,7 @@ const upload = () => {
     .then((response) => {
       saveInProgress.value = false;
       localPhotos.value.push(response.data.data);
+      posthog.capture('journal_post_photo_uploaded');
     })
     .catch((error) => {
       form.errors = error.response.data;
@@ -143,6 +145,7 @@ const update = () => {
 const destroy = () => {
   if (confirm(trans('Are you sure? This action cannot be undone.'))) {
     form.delete(props.data.url.destroy, {
+      onSuccess: () => posthog.capture('journal_post_deleted'),
       onFinish: () => {},
     });
   }

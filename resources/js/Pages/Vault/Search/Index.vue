@@ -7,6 +7,7 @@ import Contact from '@/Pages/Vault/Search/Partials/Contact.vue';
 import Note from '@/Pages/Vault/Search/Partials/Note.vue';
 import Group from '@/Pages/Vault/Search/Partials/Group.vue';
 import Loading from '@/Shared/Loading.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -33,6 +34,7 @@ const search = debounce(() => {
       .then((response) => {
         results.value = response.data.data;
         processingSearch.value = false;
+        posthog.capture('vault_search_completed');
       })
       .catch((error) => {
         form.errors = error.response.data;

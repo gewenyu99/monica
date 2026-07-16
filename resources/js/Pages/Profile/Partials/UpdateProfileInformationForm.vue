@@ -8,6 +8,7 @@ import JetInputError from '@/Components/InputError.vue';
 import JetLabel from '@/Components/Label.vue';
 import JetActionMessage from '@/Components/Jetstream/ActionMessage.vue';
 import JetSecondaryButton from '@/Components/Jetstream/SecondaryButton.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   user: Object,
@@ -32,7 +33,10 @@ const updateProfileInformation = () => {
   form.post(route('user-profile-information.update'), {
     errorBag: 'updateProfileInformation',
     preserveScroll: true,
-    onSuccess: () => clearPhotoFileInput(),
+    onSuccess: () => {
+      clearPhotoFileInput();
+      posthog.capture('profile_updated');
+    },
   });
 };
 
