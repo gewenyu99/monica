@@ -121,6 +121,7 @@
 
 <script>
 import { Link } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import Layout from '@/Layouts/Layout.vue';
 import Avatar from '@/Shared/Avatar.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -172,6 +173,9 @@ export default {
         axios
           .delete(file.url.destroy)
           .then(() => {
+            posthog.capture('file_deleted', {
+              file_type: file.object.type,
+            });
             this.flash(this.$t('The document has been deleted'), 'success');
             var id = this.localFiles.findIndex((x) => x.id === file.id);
             this.localFiles.splice(id, 1);

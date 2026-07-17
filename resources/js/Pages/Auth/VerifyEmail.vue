@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import JetButton from '@/Components/Button.vue';
 import JetGuestLayout from '@/Shared/Guest.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   status: String,
@@ -14,6 +15,10 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
 
 const submit = () => {
   form.post(route('verification.send'));
+};
+
+const resetPostHog = () => {
+  posthog.reset();
 };
 </script>
 
@@ -41,7 +46,8 @@ const submit = () => {
           :href="route('logout')"
           method="post"
           as="button"
-          class="text-sm text-gray-600 underline hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">
+          class="text-sm text-gray-600 underline hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+          @click="resetPostHog">
           {{ $t('Log Out') }}
         </Link>
       </div>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { router, usePage, useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import JetActionSection from '@/Components/Jetstream/ActionSection.vue';
 import JetButton from '@/Components/Button.vue';
 import JetConfirmsPassword from '@/Components/Jetstream/ConfirmsPassword.vue';
@@ -44,7 +45,10 @@ const enableTwoFactorAuthentication = () => {
     {},
     {
       preserveScroll: true,
-      onSuccess: () => Promise.all([showQrCode(), showSetupKey(), showRecoveryCodes()]),
+      onSuccess: () => {
+        posthog.capture('two_factor_enabled');
+        return Promise.all([showQrCode(), showSetupKey(), showRecoveryCodes()]);
+      },
       onFinish: () => {
         enabling.value = false;
         confirming.value = props.requiresConfirmation;
@@ -77,6 +81,7 @@ const confirmTwoFactorAuthentication = () => {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => {
+      posthog.capture('two_factor_confirmed');
       confirming.value = false;
       qrCode.value = null;
       setupKey.value = null;
@@ -85,7 +90,10 @@ const confirmTwoFactorAuthentication = () => {
 };
 
 const regenerateRecoveryCodes = () => {
-  axios.post(route('two-factor.recovery-codes')).then(() => showRecoveryCodes());
+  axios.post(route('two-factor.recovery-codes')).then(() => {
+    posthog.capture('two_factor_recovery_codes_regenerated');
+    return showRecoveryCodes();
+  });
 };
 
 const disableTwoFactorAuthentication = () => {
@@ -94,6 +102,7 @@ const disableTwoFactorAuthentication = () => {
   router.delete(route('two-factor.disable'), {
     preserveScroll: true,
     onSuccess: () => {
+      posthog.capture('two_factor_disabled');
       disabling.value = false;
       confirming.value = false;
     },

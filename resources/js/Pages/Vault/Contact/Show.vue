@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
+import posthog from 'posthog-js';
 import { trans } from 'laravel-vue-i18n';
 import { flash } from '@/methods.js';
 import JetDialogModal from '@/Components/Jetstream/DialogModal.vue';
@@ -71,6 +72,7 @@ const destroy = () => {
     .then((response) => {
       deleteContactForm.processing = false;
 
+      posthog.capture('contact_deleted');
       localStorage.success = trans('The contact has been deleted');
       router.visit(response.data.data);
     })
@@ -88,6 +90,9 @@ const toggleArchive = () => {
     .then((response) => {
       toggleArchiveForm.processing = false;
 
+      posthog.capture('contact_archived', {
+        archived: props.data.listed,
+      });
       localStorage.success = trans('Changes saved');
       router.visit(response.data.data);
     })
@@ -112,6 +117,9 @@ const upload = () => {
   axios
     .put(props.data.url.update_avatar, form)
     .then((response) => {
+      posthog.capture('contact_avatar_uploaded', {
+        file_type: form.mime_type,
+      });
       router.visit(response.data.data);
       flash(trans('The photo has been added'), 'success');
     })
