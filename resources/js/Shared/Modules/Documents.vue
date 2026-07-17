@@ -88,6 +88,7 @@
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import Uploadcare from '@/Components/Uploadcare.vue';
 import { CloudUpload } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -138,6 +139,10 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('document_uploaded', {
+            mime_type: this.form.mime_type,
+            size_bytes: this.form.size,
+          });
           this.localDocuments.unshift(response.data.data);
           this.flash(this.$t('The document has been added'), 'success');
         })

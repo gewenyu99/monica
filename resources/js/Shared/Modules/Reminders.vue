@@ -12,6 +12,7 @@ import TextInput from '@/Shared/Form/TextInput.vue';
 import Dropdown from '@/Shared/Form/Dropdown.vue';
 import Errors from '@/Shared/Form/Errors.vue';
 import { Bell } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   data: Object,
@@ -74,6 +75,10 @@ const submit = () => {
   axios
     .post(props.data.url.store, form)
     .then((response) => {
+      posthog.capture('reminder_created', {
+        date_precision: form.choice,
+        frequency_type: form.reminderChoice === 'recurring' ? form.frequencyType : 'one_time',
+      });
       flash(trans('The reminder has been created'), 'success');
       localReminders.value.unshift(response.data.data);
       loadingState.value = '';
