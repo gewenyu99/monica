@@ -31,11 +31,6 @@ class HandleInertiaRequests extends Middleware
             'help_links' => fn () => config('monica.help_links'),
             'help_url' => fn () => config('monica.help_center_url'),
             'footer' => fn () => $this->footer(),
-            'posthog_user' => fn () => $request->user() ? [
-                'id' => $request->user()->getKey(),
-                'email' => $request->user()->email,
-                'name' => $request->user()->name,
-            ] : null,
             'hasKey' => fn () => function () use ($request) {
                 if (! $user = $request->user()) {
                     return null;

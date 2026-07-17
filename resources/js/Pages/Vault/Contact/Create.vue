@@ -321,6 +321,7 @@ export default {
         .then((response) => {
           posthog.capture('contact_created', {
             has_gender: Boolean(this.form.gender_id),
+            has_pronoun: Boolean(this.form.pronoun_id),
             has_template: Boolean(this.form.template_id),
           });
           localStorage.success = this.$t('The contact has been added');

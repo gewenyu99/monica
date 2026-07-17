@@ -36,6 +36,7 @@ import LifeEvent from '@/Shared/Modules/LifeEvent.vue';
 import QuickFacts from '@/Shared/Modules/QuickFacts.vue';
 import Uploadcare from '@/Components/Uploadcare.vue';
 import { ChevronRight } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -71,6 +72,7 @@ const destroy = () => {
     .then((response) => {
       deleteContactForm.processing = false;
 
+      posthog.capture('contact_deleted');
       localStorage.success = trans('The contact has been deleted');
       router.visit(response.data.data);
     })
@@ -88,6 +90,7 @@ const toggleArchive = () => {
     .then((response) => {
       toggleArchiveForm.processing = false;
 
+      posthog.capture(props.data.listed ? 'contact_archived' : 'contact_unarchived');
       localStorage.success = trans('Changes saved');
       router.visit(response.data.data);
     })

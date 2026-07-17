@@ -7,7 +7,6 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Errors from '@/Shared/Form/Errors.vue';
-import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -39,7 +38,6 @@ const submit = () => {
       createJournalMetricModalShown.value = false;
       loadingState.value = '';
       localMetrics.value.unshift(response.data.data);
-      posthog.capture('journal_metric_created');
     })
     .catch(() => {
       loadingState.value = '';

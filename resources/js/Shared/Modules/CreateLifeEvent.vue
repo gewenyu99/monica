@@ -10,6 +10,7 @@ import TextInput from '@/Shared/Form/TextInput.vue';
 import TextArea from '@/Shared/Form/TextArea.vue';
 import Avatar from '@/Shared/Avatar.vue';
 import ArrowIcon from '@/Shared/Icons/ArrowIcon.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -153,6 +154,15 @@ const store = () => {
     .request(request)
     .then((response) => {
       loadingState.value = '';
+      if (!props.lifeEvent) {
+        posthog.capture('life_event_created', {
+          has_participants: form.participants.length > 0,
+          has_summary: Boolean(form.summary),
+          has_description: Boolean(form.description),
+          has_distance: Boolean(form.distance),
+          distance_unit: form.distance_unit,
+        });
+      }
       nextTick().then(() => emit('closeModal'));
 
       if (props.createTimelineEvent) {

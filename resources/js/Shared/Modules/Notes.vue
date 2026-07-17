@@ -224,6 +224,7 @@ import Errors from '@/Shared/Form/Errors.vue';
 import Avatar from '@/Shared/Avatar.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { NotebookPen, CalendarDays } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -315,6 +316,10 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
+          posthog.capture('note_created', {
+            has_title: Boolean(this.form.title),
+            has_emotion: Boolean(this.form.emotion),
+          });
           this.flash(this.$t('The note has been created'), 'success');
           this.localNotes.unshift(response.data.data);
           this.loadingState = '';

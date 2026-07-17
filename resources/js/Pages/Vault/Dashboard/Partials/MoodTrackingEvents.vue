@@ -60,13 +60,14 @@ const submit = () => {
   axios
     .post(props.data.url.store, form)
     .then(() => {
+      posthog.capture('mood_recorded', {
+        parameter_id: form.parameter_id,
+        has_note: Boolean(form.note),
+        has_hours_slept: form.hours !== null,
+      });
       createMoodEventModalShown.value = false;
       successShown.value = true;
       loadingState.value = null;
-      posthog.capture('mood_recorded', {
-        has_hours_slept: form.hours !== null,
-        has_note: Boolean(form.note),
-      });
     })
     .catch((error) => {
       loadingState.value = null;

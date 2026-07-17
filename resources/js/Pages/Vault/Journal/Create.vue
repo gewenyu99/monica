@@ -27,8 +27,11 @@ onMounted(() => {
 
 const submit = () => {
   form.post(props.data.url.store, {
-    onSuccess: () => posthog.capture('journal_created'),
-    onFinish: () => {},
+    onSuccess: () => {
+      posthog.capture('journal_created', {
+        has_description: Boolean(form.description),
+      });
+    },
   });
 };
 </script>

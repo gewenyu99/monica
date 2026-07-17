@@ -10,7 +10,6 @@ import TextInput from '@/Shared/Form/TextInput.vue';
 import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import HoverMenu from '@/Shared/HoverMenu.vue';
 import { ChartSpline } from 'lucide-vue-next';
-import posthog from 'posthog-js';
 
 const props = defineProps({
   data: Object,
@@ -58,7 +57,6 @@ const store = () => {
       loadingState.value = '';
       createLifeMetricModalShown.value = false;
       localLifeMetrics.value.push(response.data.data);
-      posthog.capture('life_metric_created');
     })
     .catch(() => {
       loadingState.value = '';
@@ -74,7 +72,6 @@ const increment = (lifeMetric) => {
       loadingState.value = '';
       localLifeMetrics.value[localLifeMetrics.value.findIndex((x) => x.id === lifeMetric.id)] = response.data.data;
       localLifeMetrics.value[localLifeMetrics.value.findIndex((x) => x.id === lifeMetric.id)].incremented = true;
-      posthog.capture('life_metric_incremented');
     })
     .catch(() => {
       loadingState.value = '';
