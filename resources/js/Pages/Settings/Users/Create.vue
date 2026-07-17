@@ -1,3 +1,4 @@
+k
 <template>
   <layout :layout-data="layoutData">
     <!-- breadcrumb -->
@@ -141,7 +142,6 @@
 
 <script>
 import { Link } from '@inertiajs/vue3';
-import posthog from 'posthog-js';
 import Layout from '@/Layouts/Layout.vue';
 import PrettyLink from '@/Shared/Form/PrettyLink.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
@@ -191,9 +191,6 @@ export default {
       axios
         .post(this.data.url.store, this.form)
         .then((response) => {
-          posthog.capture('account_invitation_sent', {
-            administrator: this.form.administrator === 'true',
-          });
           localStorage.success = this.$t('Invitation sent');
           this.$inertia.visit(response.data.data);
         })

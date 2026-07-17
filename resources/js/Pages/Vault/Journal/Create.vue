@@ -1,13 +1,13 @@
 <script setup>
 import { onMounted, nextTick, useTemplateRef } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import posthog from 'posthog-js';
 import Layout from '@/Layouts/Layout.vue';
 import PrettyLink from '@/Shared/Form/PrettyLink.vue';
 import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import TextArea from '@/Shared/Form/TextArea.vue';
 import Errors from '@/Shared/Form/Errors.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -27,11 +27,8 @@ onMounted(() => {
 
 const submit = () => {
   form.post(props.data.url.store, {
-    onSuccess: () => {
-      posthog.capture('journal_created', {
-        has_description: Boolean(form.description),
-      });
-    },
+    onSuccess: () => posthog.capture('journal_created'),
+    onFinish: () => {},
   });
 };
 </script>

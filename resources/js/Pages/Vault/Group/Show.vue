@@ -7,6 +7,7 @@ import Avatar from '@/Shared/Avatar.vue';
 import JetConfirmationModal from '@/Components/Jetstream/ConfirmationModal.vue';
 import JetDangerButton from '@/Components/Jetstream/DangerButton.vue';
 import JetSecondaryButton from '@/Components/Jetstream/SecondaryButton.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   layoutData: Object,
@@ -25,6 +26,7 @@ const destroy = () => {
     .delete(props.data.url.destroy)
     .then((response) => {
       deleteGroupForm.processing = false;
+      posthog.capture('group_deleted');
 
       localStorage.success = trans('The group has been deleted');
       router.visit(response.data.data);

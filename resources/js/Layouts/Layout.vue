@@ -31,7 +31,7 @@ const goToSearchPage = () => {
   });
 };
 
-const resetPostHog = () => {
+const logout = () => {
   posthog.reset();
 };
 
@@ -100,8 +100,8 @@ const toggleStyle = () => {
             class="relative flex items-center gap-1 cursor-pointer"
             method="post"
             :href="route('logout')"
-            as="button"
-            @click="resetPostHog">
+            @click="logout"
+            as="button">
             <LogOut
               class="h-4 w-4 cursor-pointer text-gray-600 hover:text-gray-900 dark:text-gray-600 dark:hover:text-gray-100" />
 
@@ -164,8 +164,8 @@ const toggleStyle = () => {
               class="border border-gray-200 rounded-lg bg-white px-2 py-1"
               method="post"
               :href="route('logout')"
-              as="button"
-              @click="resetPostHog">
+              @click="logout"
+              as="button">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4"

@@ -6,6 +6,7 @@ import JetInputError from '@/Components/InputError.vue';
 import JetSecondaryButton from '@/Components/Jetstream/SecondaryButton.vue';
 import JetButton from '@/Components/Button.vue';
 import WaitForKey from '@/Pages/Webauthn/Partials/WaitForKey.vue';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   errorMessage: String,
@@ -41,6 +42,7 @@ const begin = () => {
   axios
     .post(route('webauthn.store.options'))
     .then((response) => {
+      posthog.capture('webauthn_key_registration_started');
       if (response.data !== undefined) {
         registerWaitForKey(response.data.publicKey);
       } else {

@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted, reactive } from 'vue';
 import { debounce } from 'lodash';
-import posthog from 'posthog-js';
 import Layout from '@/Layouts/Layout.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Contact from '@/Pages/Vault/Search/Partials/Contact.vue';
@@ -24,13 +23,6 @@ const results = ref([]);
 onMounted(() => {
   search();
 });
-
-const submitSearch = () => {
-  if (form.searchTerm.length >= 3) {
-    posthog.capture('vault_search_submitted');
-    search();
-  }
-};
 
 const search = debounce(() => {
   if (form.searchTerm !== undefined && form.searchTerm.length >= 3) {
@@ -58,7 +50,7 @@ const search = debounce(() => {
       <div class="mx-auto max-w-4xl px-2 py-2 sm:px-6 sm:py-6 lg:px-8">
         <form
           class="mb-8 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900"
-          @submit.prevent="submitSearch">
+          @submit.prevent="search">
           <div class="section-head border-b border-gray-200 bg-blue-50 p-5 dark:border-gray-700 dark:bg-blue-900">
             <h1 class="text-center text-2xl font-medium">{{ $t('Search something in the vault') }}</h1>
           </div>

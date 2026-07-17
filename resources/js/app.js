@@ -2,7 +2,7 @@ import './bootstrap';
 import '../css/app.css';
 
 import { createSSRApp, h } from 'vue';
-import { createInertiaApp, router } from '@inertiajs/vue3';
+import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from 'ziggy-js';
 import { i18nVue } from 'laravel-vue-i18n';
@@ -15,13 +15,17 @@ const appName = window.document.getElementsByTagName('title')[0]?.innerText || '
 posthog.init(import.meta.env.VITE_POSTHOG_PROJECT_TOKEN, {
   api_host: import.meta.env.VITE_POSTHOG_HOST,
   defaults: '2026-01-30',
+  tracing_headers: [window.location.hostname],
 });
 
-const identifyAuthenticatedUser = (page) => {
-  const user = page.props.auth?.user;
+const identifyUser = (user) => {
+  if (!user?.id) {
+    posthog.reset();
+    return;
+  }
 
-  if (user) {
-    posthog.identify(String(user.id), {
+  if (posthog.get_distinct_id() !== user.id) {
+    posthog.identify(user.id, {
       email: user.email,
       name: user.name,
     });
@@ -35,11 +39,15 @@ createInertiaApp({
     color: '#4B5563',
   },
   setup({ el, App, props, plugin }) {
-    identifyAuthenticatedUser(props.initialPage);
-    router.on('success', (event) => identifyAuthenticatedUser(event.detail.page));
+    identifyUser(props.initialPage.props.posthog_user);
 
     const app = createSSRApp({
       mounted() {
+        this.$watch(
+          () => this.$page.props.posthog_user,
+          (user) => identifyUser(user),
+        );
+
         this.$nextTick().then(() => {
           sentry.setContext(this);
         });

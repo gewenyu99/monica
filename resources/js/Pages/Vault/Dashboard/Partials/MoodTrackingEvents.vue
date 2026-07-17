@@ -9,6 +9,7 @@ import PrettyButton from '@/Shared/Form/PrettyButton.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Errors from '@/Shared/Form/Errors.vue';
 import { CloudSun } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 
 const props = defineProps({
   data: Object,
@@ -62,6 +63,10 @@ const submit = () => {
       createMoodEventModalShown.value = false;
       successShown.value = true;
       loadingState.value = null;
+      posthog.capture('mood_recorded', {
+        has_hours_slept: form.hours !== null,
+        has_note: Boolean(form.note),
+      });
     })
     .catch((error) => {
       loadingState.value = null;

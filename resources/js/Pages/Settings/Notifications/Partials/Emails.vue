@@ -192,6 +192,7 @@ import PrettySpan from '@/Shared/Form/PrettySpan.vue';
 import TextInput from '@/Shared/Form/TextInput.vue';
 import Errors from '@/Shared/Form/Errors.vue';
 import Dropdown from '@/Shared/Form/Dropdown.vue';
+import posthog from 'posthog-js';
 
 export default {
   components: {
@@ -296,6 +297,7 @@ export default {
           this.flash(this.$t('The email has been added'), 'success');
           this.localEmails.unshift(response.data.data);
           this.loadingState = null;
+          posthog.capture('notification_email_added');
           this.addEmailModalShown = false;
         })
         .catch((error) => {

@@ -2,14 +2,18 @@
 import { Link } from '@inertiajs/vue3';
 import Avatar from '@/Shared/Avatar.vue';
 import { LayoutList } from 'lucide-vue-next';
+import posthog from 'posthog-js';
 defineProps({
   data: Object,
 });
 
 const toggle = (task) => {
-  axios.put(task.url.toggle).catch((error) => {
-    this.form.errors = error.response.data;
-  });
+  axios
+    .put(task.url.toggle)
+    .then(() => posthog.capture('task_completion_toggled', { completed: task.completed }))
+    .catch((error) => {
+      this.form.errors = error.response.data;
+    });
 };
 </script>
 

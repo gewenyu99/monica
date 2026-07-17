@@ -1,6 +1,5 @@
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
-import posthog from 'posthog-js';
 import { trans } from 'laravel-vue-i18n';
 import JetGuestLayout from '@/Shared/Guest.vue';
 import JetInput from '@/Components/Input.vue';
@@ -10,6 +9,7 @@ import JetCheckbox from '@/Components/Checkbox.vue';
 import PrimaryButton from '@/Shared/Form/PrimaryButton.vue';
 import Beta from './Beta.vue';
 import ExternalProviders from './ExternalProviders.vue';
+import posthog from 'posthog-js';
 
 defineProps({
   providers: Object,
@@ -27,11 +27,7 @@ const form = useForm({
 
 const submit = () => {
   form.post(route('register'), {
-    onSuccess: () => {
-      posthog.capture('user_registration_submitted', {
-        accepted_terms: form.terms,
-      });
-    },
+    onSuccess: () => posthog.capture('account_registered'),
     onFinish: () => form.reset('password', 'password_confirmation'),
   });
 };
